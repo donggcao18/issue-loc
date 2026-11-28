@@ -77,7 +77,7 @@ def main():
     parser.add_argument("--query-prefix", help="Override the base model's query prompt")
     parser.add_argument("--num-negatives", type=int, default=NUM_NEGATIVES)
     parser.add_argument("--batch-size", type=int, default=64)
-    parser.add_argument("--mini-batch-size", type=int, default=8)
+    parser.add_argument("--mini-batch-size", type=int, default=16)
     parser.add_argument("--max-length", type=int, default=1024)
     parser.add_argument("--gradient-accumulation-steps", type=int, default=1)
     parser.add_argument("--precision", choices=("bf16", "fp16", "fp32"), default="bf16")

@@ -24,7 +24,7 @@ If the dataset requires authentication, run `hf auth login` first. [Hugging Face
 
 The launcher expects `./data/repo_contrastive_mined_filtered.jsonl`. Each row contains the issue description (`query`), the relevant function (`positive_code`), and a list of hard negatives (`negative_codes`).
 
-Edit the settings at the top of [the training launcher](script/training/run_train_embed.sh) to change the input path, model, or hyperparameters. The default uses `nomic-ai/CodeRankEmbed`, BF16, two epochs, a learning rate of `2e-5`, and 15 hard negatives per example. GradCache processes a contrastive batch of 64 in chunks of 8.
+Edit the settings at the top of [the training launcher](script/training/run_train_embed.sh) to change the input path, model, or hyperparameters. The default uses `nomic-ai/CodeRankEmbed`, BF16, two epochs, a learning rate of `2e-5`, and 15 hard negatives per example. GradCache processes a contrastive batch of 64 in chunks of 16.
 
 ```bash
 # Two-step smoke test
