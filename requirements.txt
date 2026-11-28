@@ -3,18 +3,23 @@ beautifulsoup4==4.13.4
 beir==2.1.0
 bitsandbytes==0.45.4
 chex==0.1.89
+datasets==5.0.1
+einops==0.8.1
 faiss_cpu==1.10.0
 fastcore==1.7.29
 fire==0.6.0
 flax==0.10.6
+fsspec==2026.6.0  # Compatible with datasets 5.0.1 and gcsfs 2026.7.0.
 ftfy==6.3.1
 ghapi==1.0.6
 jax==0.6.0
 liger_kernel==0.5.9
 matplotlib==3.10.3
+numpy==1.26.4
 openai==1.78.1
 optax==0.2.4
 pandas==2.2.3
+pyarrow>=21,<26  # Datasets needs PyArrow 21 or newer. PyArrow 26 requires NumPy 2.
 python-dotenv==1.1.0
 ray==2.43.0
 regex==2024.5.15
