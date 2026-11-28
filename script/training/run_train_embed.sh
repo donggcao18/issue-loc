@@ -14,7 +14,7 @@ max_length=1024
 
 # Training
 batch_size=64                    # Number of examples sharing the contrastive loss.
-mini_batch_size=32               # GradCache chunk size. Lower this to reduce GPU memory use.
+mini_batch_size=16               # GradCache chunk size. Lower this to reduce GPU memory use.
 gradient_accumulation_steps=1   # Accumulates optimizer gradients across contrastive batches.
 precision="bf16"                 # bf16, fp16, or fp32
 epochs=2
