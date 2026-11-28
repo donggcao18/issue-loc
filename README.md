@@ -14,7 +14,15 @@ python -m pip install -r requirements.txt
 
 ## Train the embedding model
 
-Place `repo_contrastive_mined_filtered.jsonl` in `data/`. Each row contains the issue description (`query`), the relevant function (`positive_code`), and a list of hard negatives (`negative_codes`). [Capstone training dataset](https://huggingface.co/datasets/donggcao18/swe-rank)
+From the repository root, download the capstone training dataset into `./data`. [Hugging Face dataset](https://huggingface.co/datasets/donggcao18/swe-rank)
+
+```bash
+hf download donggcao18/swe-rank --repo-type dataset --local-dir ./data
+```
+
+If the dataset requires authentication, run `hf auth login` first. [Hugging Face CLI setup](https://huggingface.co/docs/huggingface_hub/en/guides/cli#getting-started)
+
+The launcher expects `./data/repo_contrastive_mined_filtered.jsonl`. Each row contains the issue description (`query`), the relevant function (`positive_code`), and a list of hard negatives (`negative_codes`).
 
 Edit the settings at the top of [the training launcher](script/training/run_train_embed.sh) to change the input path, model, or hyperparameters. The default uses `nomic-ai/CodeRankEmbed`, BF16, two epochs, a learning rate of `2e-5`, and 15 hard negatives per example. GradCache processes a contrastive batch of 64 in chunks of 8.
 
