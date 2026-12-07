@@ -2,6 +2,7 @@
 set -euo pipefail
 
 repo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+num_gpus="${NUM_GPUS:-1}"
 
 # Data and model
 data_file="$repo_dir/data/repo_contrastive_mined_filtered.jsonl"
@@ -77,4 +78,8 @@ if [[ -n "$resume_from_checkpoint" ]]; then
     training_args+=(--resume-from-checkpoint "$resume_from_checkpoint")
 fi
 
-exec python "$repo_dir/src/train_embed.py" "${training_args[@]}" "$@"
+launcher=(python)
+if [[ "$num_gpus" != 1 ]]; then
+    launcher+=(-m torch.distributed.run --standalone --nproc-per-node "$num_gpus")
+fi
+exec "${launcher[@]}" "$repo_dir/src/train_embed.py" "${training_args[@]}" "$@"

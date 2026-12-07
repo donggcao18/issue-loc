@@ -107,8 +107,6 @@ def main():
     if args.num_negatives < 1 or args.loss_scale <= 0 or args.gradient_accumulation_steps < 1:
         parser.error("Hard negative count, loss scale, and gradient accumulation steps must be positive.")
 
-    train_dataset = load_training_rows(args.data, args.columns, args.num_negatives)
-
     from sentence_transformers import (
         SentenceTransformer,
         SentenceTransformerTrainer,
@@ -116,11 +114,37 @@ def main():
         losses,
     )
 
-    model = SentenceTransformer(args.model, trust_remote_code=True)
+    training_args = SentenceTransformerTrainingArguments(
+        output_dir=str(args.output_dir),
+        per_device_train_batch_size=args.batch_size,
+        gradient_accumulation_steps=args.gradient_accumulation_steps,
+        num_train_epochs=args.epochs,
+        learning_rate=args.learning_rate,
+        optim=args.optimizer,
+        lr_scheduler_type=args.scheduler,
+        warmup_steps=args.warmup_steps,
+        weight_decay=args.weight_decay,
+        max_grad_norm=args.max_grad_norm,
+        seed=args.seed,
+        bf16=args.precision == "bf16",
+        fp16=args.precision == "fp16",
+        max_steps=args.max_steps,
+        logging_steps=args.logging_steps,
+        save_strategy=args.save_strategy,
+        save_steps=args.save_steps,
+        save_total_limit=args.save_total_limit,
+        report_to="none",
+    )
+    # Let worker ranks reuse the prepared Arrow files instead of rebuilding them concurrently.
+    with training_args.main_process_first(desc="prepare contrastive training rows"):
+        train_dataset = load_training_rows(args.data, args.columns, args.num_negatives)
+
+    model = SentenceTransformer(args.model, device=str(training_args.device), trust_remote_code=True)
     model.max_seq_length = args.max_length
     if args.query_prefix is not None:
         model.prompts["query"] = args.query_prefix
     query_prefix = model.prompts.get("query")
+    training_args.prompts = {"query": query_prefix} if query_prefix else None
 
     trainer = SentenceTransformerTrainer(
         model=model,
@@ -128,28 +152,7 @@ def main():
         loss=losses.CachedMultipleNegativesRankingLoss(
             model, scale=args.loss_scale, mini_batch_size=args.mini_batch_size
         ),
-        args=SentenceTransformerTrainingArguments(
-            output_dir=str(args.output_dir),
-            per_device_train_batch_size=args.batch_size,
-            prompts={"query": query_prefix} if query_prefix else None,
-            gradient_accumulation_steps=args.gradient_accumulation_steps,
-            num_train_epochs=args.epochs,
-            learning_rate=args.learning_rate,
-            optim=args.optimizer,
-            lr_scheduler_type=args.scheduler,
-            warmup_steps=args.warmup_steps,
-            weight_decay=args.weight_decay,
-            max_grad_norm=args.max_grad_norm,
-            seed=args.seed,
-            bf16=args.precision == "bf16",
-            fp16=args.precision == "fp16",
-            max_steps=args.max_steps,
-            logging_steps=args.logging_steps,
-            save_strategy=args.save_strategy,
-            save_steps=args.save_steps,
-            save_total_limit=args.save_total_limit,
-            report_to="none",
-        ),
+        args=training_args,
     )
     # The cached loss already returns a batch mean and does not use the item count.
     trainer.model_accepts_loss_kwargs = False
