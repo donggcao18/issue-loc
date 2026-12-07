@@ -13,6 +13,12 @@ from get_repo_structure.get_repo_structure import parse_python_file
 from get_train_by_repo import process_instance
 
 
+DATASET_IDS = {
+    "swe-bench-lite": "princeton-nlp/SWE-bench_Lite",
+    "swe-bench-verified": "SWE-bench/SWE-bench_Verified",
+}
+
+
 def read_repository_structure(repo_dir):
     tracked_files = subprocess.check_output(
         ["git", "-C", str(repo_dir), "ls-files", "-z", "--", "*.py"]
@@ -41,7 +47,7 @@ def write_evaluation_instance(destination, instance_id, rows):
     example = rows[0]
     positives = {row["positive_id"]: row["positive_code"] for row in rows}
     negatives = dict(zip(example["negative_ids"], example["negative_codes"]))
-    with TemporaryDirectory(prefix=".swe-bench-lite-", dir=destination.parent) as temporary:
+    with TemporaryDirectory(prefix=".swe-bench-", dir=destination.parent) as temporary:
         staged = Path(temporary) / "instance"
         (staged / "qrels").mkdir(parents=True)
         write_jsonl(staged / "queries.jsonl", [{"_id": instance_id, "text": example["query"]}])
@@ -58,19 +64,20 @@ def write_evaluation_instance(destination, instance_id, rows):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build function-level SWE-Bench-Lite retrieval files.")
+    parser = argparse.ArgumentParser(description="Build function-level SWE-bench retrieval files.")
+    parser.add_argument("--dataset", choices=DATASET_IDS, default="swe-bench-lite")
     parser.add_argument("--output-dir", type=Path, default=Path("datasets"))
     args = parser.parse_args()
-    dataset = load_dataset("princeton-nlp/SWE-bench_Lite", split="test")
+    dataset = load_dataset(DATASET_IDS[args.dataset], split="test")
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
     repositories = {}
     prepared = 0
     skipped = 0
-    with TemporaryDirectory(prefix="swe-bench-lite-repos-") as temporary:
-        for instance in tqdm(dataset, desc="Preparing SWE-Bench-Lite"):
+    with TemporaryDirectory(prefix=f"{args.dataset}-repos-") as temporary:
+        for instance in tqdm(dataset, desc=f"Preparing {args.dataset}"):
             instance_id = instance["instance_id"]
-            destination = args.output_dir / f"swe-bench-lite-function_{instance_id}"
+            destination = args.output_dir / f"{args.dataset}-function_{instance_id}"
             if destination.exists():
                 required_files = ("queries.jsonl", "corpus.jsonl", "qrels/test.tsv")
                 if not all((destination / name).is_file() for name in required_files):

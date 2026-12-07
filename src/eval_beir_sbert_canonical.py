@@ -79,6 +79,8 @@ def main():
 
     if args.dataset == "swe-bench-lite":
         dataset = load_dataset("princeton-nlp/SWE-bench_Lite")[args.split]
+    elif args.dataset == "swe-bench-verified":
+        dataset = load_dataset("SWE-bench/SWE-bench_Verified")[args.split]
     elif args.dataset == "loc-bench":
         dataset = load_dataset("czlll/Loc-Bench_V1")[args.split]
     else:
