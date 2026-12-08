@@ -13,10 +13,10 @@ fi
 
 export NUM_GPUS=4
 exec bash "$script_dir/run_train_embed.sh" "${mode[@]}" \
-    --num-negatives 4 \
+    --num-negatives 2 \
     --precision fp16 \
     --batch-size 16 \
-    --mini-batch-size 16 \
+    --mini-batch-size 8 \
     --gradient-accumulation-steps 1 \
     --output-dir "$output_dir" \
     "$@"
